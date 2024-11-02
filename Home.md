@@ -1,3 +1,387 @@
-# Welcome to the Wiki wiki!
+# Template
 
-Hello world!
+## Technologies used
+
+-  [T3 Stack](https://create.t3.gg/)
+-  [Next.js](https://nextjs.org)
+-  [tRPC](https://trpc.io)
+-  [Prisma](https://prisma.io)
+-  [Tailwind CSS](https://tailwindcss.com)
+-  [NextAuth.js](https://next-auth.js.org)
+
+## Guide to get started
+
+## Nextjs
+
+-  To ensure consistency among developers and projects, we adhere to a
+   standardized file structure described below. All files and folders names
+   should be lower case and use kebab-case. Each bullet point is a folder in
+   `src`.
+   -  `common`: Files used by both front-end and back-end.
+   -  `interfaces`: Front-end code, describing pages, components and state.
+      -  `features`: Each feature (a division of the app or page) will have a
+         separate folder iside this folder containing page-specific components,
+         state and styles.
+   -  `server`: Back-end code, describing api endpoints, queries to the database
+      and authentication services.
+   -  `app`: Next.js specific code. It is in this folder where api routes and
+   page paths are configured.
+     <details>
+       <summary>Example</summary>
+       <img src="./media/Nextjs-File-Structure.png" style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
+     </details>
+   <details>
+     <summary>Important Tips</summary>
+     <ul>
+     <li>On the TRPC server, all input fields must be validated using 'zod.' It's important to ensure that an email field is a valid email, a phone number is a valid number, and so on.</li>
+     <li>Adding animations with Tailwind is simple. In most cases, you just need to dynamically change styles (typically based on state variables) and add 'transition-all duration-500 ease-in-out' to ensure a smooth transition between states.</li>
+     <li>Instead of many small files for every component, you can create larger files (up to 250 lines for example) with related components. Of course, avoid really large components.</li>
+     <li>Keep the code as type-safe as possible. If you are doing casts or `if`s/`switch`-cases with types, there's most definetelly a better and simpler way to do it.</li>
+     <li>Avoid redeclaring types. Most of the types are already defined by `Prisma` or `TRPC` itself. Use Prisma definitions if possible. If the type definition is too extensive, you can use access `TRPC` types with:</li>
+     <ul>
+       <li>Forms and validation should be done through `react-hook-form` and `zod`.</li>
+       <<li>Avoid using ```className={`... ${...}`}```; instead, use `cn`, a utility function already available in the template. Additionally, refer to `cva` for component variations.</li>
+   </ul>
+     </ul>
+   </details>
+   <details>
+       <summary>More Instructions</summary>
+       <ul>
+         <li>Line ending should be LF, edit `.editorconfig` or `.vscode/settings.json` if needed.</li>
+         <li>Commited code should not have warnings. Setup your IDE to show errors automatically or configure commit to always run `yarn tsc --noEmit` and `yarn eslint src`.</li>
+         <li>Use const with anonymous function instead of function.</li>
+         <li>Use `??` intead of `||`.</li>
+         <li>Prefer named parameters: `{}` instead of `param1,param2`.</li>
+         <li>Keep `tailwind.config.ts` simple.</li>
+       </ul>
+   </details>
+   <details>
+       <summary>These links could be useful</summary>
+       <ul>
+         <li><a href="https://www.haydenbleasel.com/blog/using-clsx-tailwind-composition">https://www.haydenbleasel.com/blog/using-clsx-tailwind-composition</a></li>
+       </ul>
+   </details>
+
+## Typing Naming Convention
+
+Typings should begin with the letter "I" to indicate they are interfaces. For
+example: `IUser`, `ICar`. This helps in easily identifying interfaces in the
+code.
+
+## Web Components and Pages Naming Convention
+
+The names of components should contain a descriptive representation of their
+purpose. For example:
+
+-  A component representing a post card should be named `PostCard`.
+-  A modal for displaying an image should be named `ImageModal`.
+
+Files representing pages should follow the `Page` naming convention, for
+example:
+
+-  `HomePage`
+-  `PostPage`
+
+## Dataclasses
+
+This is the location where global typings should be stored to be used across all
+files. They are centralized to facilitate reuse.
+
+**Location**: `src/common/dataclasses/filename.ts`
+
+   <img src="./media/dataclasses.png" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
+
+
+## Best Practices for Front-End
+
+We will prioritize using Zod instead of TypeScript types or interfaces for
+validating forms with React Hook Form on the front end, while utilizing tRPC on
+the back end.
+
+**Location**: ../src/common/schemas
+
+```ts
+// ../src/common/schemas/user.ts
+
+import { z } from "../../config/zod-config";
+
+export const loginSchema = z.object({
+   email: z.string().email(),
+   password: z.string().min(1)
+});
+
+export type ILogin = z.infer<typeof loginSchema>;
+```
+
+**Note:** Always import Zod using the following path to ensure consistency and
+access to global Zod definitions:
+
+```ts
+import { z } from "../../config/zod-config";
+```
+
+### React Composition Pattern
+
+The React Composition Pattern allows you to build flexible and reusable UI
+components by nesting elements in a structured way. This approach makes the
+component layout predictable and organized, similar to libraries like Radix UI.
+Below is an example of a modal component built with TypeScript
+
+#### Example Code:
+
+```tsx
+import React, { useState } from "react";
+
+// Main Modal Component
+const Modal: React.FC<{
+   isOpen: boolean;
+   onClose: () => void;
+   children: React.ReactNode;
+}> = ({ isOpen, onClose, children }) => {
+   if (!isOpen) return null;
+
+   return (
+      <div className="modal">
+         <div className="modal-overlay" onClick={onClose} />
+         <div className="modal-content">
+            {children}
+            <button onClick={onClose}>Close</button>
+         </div>
+      </div>
+   );
+};
+
+// Modal Layout Components
+Modal.Container = ({ children }: { children: React.ReactNode }) => (
+   <div className="modal-container">{children}</div>
+);
+
+Modal.Header = ({ children }: { children: React.ReactNode }) => (
+   <div className="modal-header">{children}</div>
+);
+
+Modal.Title = ({ children }: { children: React.ReactNode }) => (
+   <h2 className="modal-title">{children}</h2>
+);
+
+Modal.Body = ({ children }: { children: React.ReactNode }) => (
+   <div className="modal-body">{children}</div>
+);
+
+Modal.Footer = ({ children }: { children: React.ReactNode }) => (
+   <div className="modal-footer">{children}</div>
+);
+
+// Usage Example
+const App: React.FC = () => {
+   const [isOpen, setIsOpen] = useState(false);
+
+   return (
+      <div>
+         <button onClick={() => setIsOpen(true)}>Open Modal</button>
+         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+            <Modal.Container>
+               <Modal.Header>
+                  <Modal.Title>My Modal</Modal.Title>
+               </Modal.Header>
+               <Modal.Body>
+                  <p>This is the modal content.</p>
+               </Modal.Body>
+               <Modal.Footer>
+                  <button onClick={() => setIsOpen(false)}>Close</button>
+               </Modal.Footer>
+            </Modal.Container>
+         </Modal>
+      </div>
+   );
+};
+
+export default App;
+```
+
+## Best Practices for Back-End Structure
+
+It is not necessary to create an individual Prisma schema for each table; it is
+ideal to separate them only when needed, such as when dealing with very large or
+complex schemas and flows.
+
+Similarly, you don’t always need to create an individual method file for every
+TRPC logic. If the logic is simple, you can place a function in the router.ts
+file, as shown in the example below:
+
+```ts
+import { ILogin, loginSchema } from "@/common/schemas/post";
+import { prisma } from "@/server/prisma";
+import { createTRPCRouter, procedures } from "@/server/trpc";
+
+const p = procedures.protected;
+
+export const authRouter = createTRPCRouter({
+   login: p.input(loginSchema).mutation(async ({ input }) => login(input))
+});
+
+const login = async (data: ILogin) => {
+   return prisma.user.findUnique({
+      where: {
+         email: data.email
+      }
+
+      //TODO: add password check
+   });
+};
+```
+
+## Organization of Prisma Schemas
+
+Prisma schemas should be located in the `prisma/schema` folder. The main file
+should always be `schema.prisma`. Depending on the complexity and size of the
+database, you should split the schema into separate files, such as:
+
+-  `prisma/schema/user.prisma`
+-  `prisma/schema/post.prisma`
+-  `prisma/schema/comment.prisma`
+
+   #### Notes
+
+   -  The main file should always be `schema.prisma`.
+   -  For this organizational method to work properly, the main schema must
+      include the `prismaSchemaFolder` flag in the `PreviewFeatures`.
+
+        <img src="./media/prisma-preview-features.png" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
+
+## tRPC Structure in the Project
+
+In this project, tRPC is used to manage communication between the client and the
+server in a secure and efficient way. The route structure is organized
+modularly, allowing for easy maintenance and expansion of functionalities.
+
+## tRPC Structure in the Project
+
+In this project, tRPC is used to manage communication between the client and the
+server in a secure and efficient way. The route structure is organized
+modularly, allowing for easy maintenance and expansion of functionalities.
+
+## Directory Structure for routes
+
+```bash
+routes/
+│  post/
+│  ├── methods/
+│  │   └── find-posts.ts
+│  ├── repository.ts
+│  └── router.ts
+```
+
+-  `post/`: Directory for the `post` route.
+-  `methods/`: Directory for the `methods` of the `post` route.
+-  `repository.ts`: File for the `repository` of the `post` route.
+-  `router.ts`: File for the `router` of the `post` route.
+
+## Typing with Relations using Prisma.GetPayload
+
+Prisma’s GetPayload utility allows you to define TypeScript types that
+automatically include related models when querying the database.
+
+#### Example
+
+For the following Prisma schema:
+
+```prisma
+  model Post {
+  id        Int      @id @default(autoincrement())
+  name      String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdById String
+  comments    Comment[]
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post   Post    @relation(fields: [postId], references: [id])
+  postId Int
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String?
+}
+```
+
+To type the query fetching a Post with comments relation:
+
+```ts
+type PostWithRelations = Prisma.PostGetPayload<{
+   include: {
+      comments: true;
+   };
+}>;
+```
+
+## Drizzle Extension
+
+This project also uses Drizzle as an extension to Prisma. The command to
+generate the Drizzle schema is the same as for Prisma:
+
+```bash
+yarn prisma generate
+```
+
+Depending on the database type, you need to adjust the type in Drizzle. To do
+this, import Drizzle in the ./src/server/prisma.ts file, configuring the
+appropriate database type:
+
+```ts
+import { drizzle } from "drizzle-orm/prisma/[pg, or, mysql, ...]";
+```
+
+By default the template will be defined with postgress.
+
+## Environment Variables
+
+1. Variable Configuration: Ensure that your environment variables are defined
+   correctly in a .env.local file at the root of your project. Next.js
+   automatically loads these variables at runtime.
+
+```plaintext
+# .env
+NEXT_PUBLIC_API_URL=https://api.example.com
+NEXT_PUBLIC_ANOTHER_VARIABLE=value
+```
+
+2. Accessing Variables: To access these variables in your code, use process.env.
+   In your .src/config/env.js file, you can centralize access to the variables.
+
+```js
+import { z } from "zod";
+import { createEnv } from "@t3-oss/env-nextjs";
+
+export const env = createEnv({
+   server: {
+      DATABASE_URL: z.string().url(),
+      NODE_ENV: z
+         .enum(["development", "test", "production"])
+         .default("development"),
+      JWT_SECRET: z.string()
+   },
+   client: {}, // Add your client-side variables here.
+   runtimeEnv: {
+      DATABASE_URL: process.env.DATABASE_URL,
+      NODE_ENV: process.env.NODE_ENV,
+      JWT_SECRET: process.env.JWT_SECRET
+   },
+   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
+   emptyStringAsUndefined: true
+});
+```
+
+3. Importing Variables: In other parts of your project, you can import the
+   environment variables as needed.
+
+```ts
+import { env } from "./config/env";
+
+console.log(env.DATABASE_URL);
+```
