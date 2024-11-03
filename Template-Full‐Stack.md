@@ -26,7 +26,7 @@
    page paths are configured.
      <details>
        <summary>Example</summary>
-       <img src="./media/Nextjs-File-Structure.png" style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
+       <img src="https://github.com/BeyondTheBytes/Wiki/blob/dev/media/Nextjs-File-Structure.png" width="450" style="display: block; margin-left: auto; margin-right: auto;"/>
      </details>
    <details>
      <summary>Important Tips</summary>
@@ -39,6 +39,8 @@
      <ul>
        <li>Forms and validation should be done through `react-hook-form` and `zod`.</li>
        <<li>Avoid using ```className={`... ${...}`}```; instead, use `cn`, a utility function already available in the template. Additionally, refer to `cva` for component variations.</li>
+
+
    </ul>
      </ul>
    </details>
@@ -87,10 +89,12 @@ files. They are centralized to facilitate reuse.
 
 **Location**: `src/common/dataclasses/filename.ts`
 
-   <img src="./media/dataclasses.png" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
+   <img src="https://github.com/BeyondTheBytes/Wiki/blob/dev/media/dataclasses.png" width="450" style="display:  block; margin-left: auto; margin-right: auto; width: 60%;"/>
 
 
 ## Best Practices for Front-End
+
+### Validation
 
 We will prioritize using Zod instead of TypeScript types or interfaces for
 validating forms with React Hook Form on the front end, while utilizing tRPC on
@@ -197,6 +201,124 @@ const App: React.FC = () => {
 export default App;
 ```
 
+### Utilitário "cn" para Merge de Classes no Tailwind
+
+This project includes a helper called `cn`, which makes it easy to combine Tailwind CSS classes. With this
+functionality, we can unify the classes defined in a component and extend them to those passed via props.:
+
+Example:
+
+```ts
+import { cn } from "@/interface/styles/utils";
+
+const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+   ({ className, ...props }, ref) => (
+      <div ref={ref} className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
+   )
+);
+```
+
+### Using URL State with the Nuqs Library
+
+Utilizing URL State is a good approach in some situations, avoiding the use of `useState`, such as in filters where we
+can store parameters in the URL. This enhances user experience by making filters persistent and easily shareable. In the
+project, the `nuqs` library is included to facilitate URL state management.
+
+## Example of Filters with URL State Using Nuqs
+
+Below is an example of how to implement a filter component using the Nuqs library:
+
+```typescript
+'use client';
+
+import { useQueryState } from 'nuqs';
+
+export function FilterExample() {
+  const [searchTerm, setSearchTerm] = useQueryState('search', { defaultValue: '' });
+  const [category, setCategory] = useQueryState('category', { defaultValue: 'all' });
+
+
+  const items = [
+    { id: 1, name: 'Apple', category: 'fruits' },
+    { id: 2, name: 'Carrot', category: 'vegetables' },
+    { id: 3, name: 'Banana', category: 'fruits' },
+    { id: 4, name: 'Broccoli', category: 'vegetables' },
+    { id: 5, name: 'Chicken', category: 'meat' },
+  ];
+
+  const filteredItems = items.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = category === 'all' || item.category === category;
+    return matchesSearch && matchesCategory;
+  });
+
+  return (
+    <div>
+      <h1>Filter Example</h1>
+      <input
+        type="text"
+        value={searchTerm}
+        placeholder="Search..."
+        onChange={e => setSearchTerm(e.target.value || null)}
+      />
+      <select value={category} onChange={e => setCategory(e.target.value)}>
+        <option value="all">All</option>
+        <option value="fruits">Fruits</option>
+        <option value="vegetables">Vegetables</option>
+        <option value="meat">Meat</option>
+      </select>
+      <ul>
+        {filteredItems.map(item => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+## Creating Prisma Typings with a Consistent Naming Convention
+
+To maintain a standardized approach to type definitions in our project, we will create typings for the Prisma models
+using a naming convention of `ITyping`. This will allow us to manage our types effectively and ensure consistency
+throughout the application.
+
+### Guidelines for Defining Prisma Typings
+
+1. **Exporting Types:** Always export a type by renaming the original Prisma type. This will facilitate reference in
+   other parts of the application.
+
+2. **Adding Relationships:** Include any necessary relationships in the typings to ensure that the types reflect the
+   actual data structure in the database.
+
+3. **Centralized Definitions:** Create a dedicated file for these typings, such as `dataclasses.ts`, so that all type
+   definitions are easily accessible and can be imported from a single location.
+
+### Example Typing Definition
+
+Here is an example of how to create typings for a Prisma model in `dataclasses.ts`:
+
+```typescript
+// dataclasses.ts
+
+import { Prisma } from "@prisma/client";
+
+// Define the IPostWithComments type including comments
+export type IPostWithComments = Prisma.PostGetPayload<{
+   include: {
+      comments: true; // Includes related comments
+   };
+}>;
+
+// Define the IUser type including posts
+export type IUser = Prisma.UserGetPayload<{
+   include: {
+      posts: true; // Includes related posts
+   };
+}>;
+```
+
+
 ## Best Practices for Back-End Structure
 
 It is not necessary to create an individual Prisma schema for each table; it is
@@ -245,7 +367,7 @@ database, you should split the schema into separate files, such as:
    -  For this organizational method to work properly, the main schema must
       include the `prismaSchemaFolder` flag in the `PreviewFeatures`.
 
-        <img src="./media/prisma-preview-features.png" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
+        <img src="https://github.com/BeyondTheBytes/Wiki/blob/dev/media/prisma-preview-features.png" width="450" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
 
 ## tRPC Structure in the Project
 
@@ -336,6 +458,21 @@ import { drizzle } from "drizzle-orm/prisma/[pg, or, mysql, ...]";
 ```
 
 By default the template will be defined with postgress.
+
+
+### Example Usage
+
+With Drizzle integrated into your Prisma setup, you can perform database operations seamlessly. Below are examples demonstrating how to insert a new user and retrieve a list of users using Drizzle:
+```ts
+import { User } from './path/to/your/models'; // Import your Prisma User model
+
+// Insert a new user
+await prisma.$drizzle.insert().into(User).values({ email: 'sorenbs@drizzle.team', name: 'Søren' });
+
+// Retrieve all users
+const users = await prisma.$drizzle.select().from(User);
+console.log(users);
+```
 
 ## Environment Variables
 
