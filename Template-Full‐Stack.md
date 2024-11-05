@@ -351,6 +351,24 @@ const login = async (data: ILogin) => {
 };
 ```
 
+### Observation
+- You should only abstract logic into separate files within methods/ or repository.ts when the logic is really complex.
+- For simpler cases, you can put everything directly in router.ts to keep things more organized and simple.
+
+Example:
+
+```ts
+// router.ts
+export const postRouter = createTRPCRouter({
+   findPost: p.query(async () => findPost())
+});
+
+const findPost = async () => {
+   return prisma.post.findMany();
+};
+```
+
+
 ## Organization of Prisma Schemas
 
 Prisma schemas should be located in the `prisma/schema` folder. The main file
@@ -368,12 +386,6 @@ database, you should split the schema into separate files, such as:
       include the `prismaSchemaFolder` flag in the `PreviewFeatures`.
 
         <img src="https://github.com/BeyondTheBytes/Wiki/blob/dev/media/prisma-preview-features.png" width="450" style="display: block; margin-left: auto; margin-right: auto; width: 60%;"/>
-
-## tRPC Structure in the Project
-
-In this project, tRPC is used to manage communication between the client and the
-server in a secure and efficient way. The route structure is organized
-modularly, allowing for easy maintenance and expansion of functionalities.
 
 ## tRPC Structure in the Project
 
