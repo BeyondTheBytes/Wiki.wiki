@@ -14,13 +14,17 @@ We are using the US East (N. Virginia or `us-east-1`) region, because it is sign
 ### Deploy & Testing
 Creating a successful product requires thorough testing. Follow these steps to ensure each deployment is completed safely:
 
-**Step 1)** Create a preview deployment on Vercel.
-This will automatically generate a testing branch in Neon.db for validation purposes.
+**Step 1)** Create a preview deployment on [Vercel](https://vercel.com/beyond-the-bytes/).
 
-**Step 2)** Access the preview deployment and validate the changes in the preview/validation environment with the PM.
+**Step 2)** Create a new branch from main in [Neon.db](https://console.neon.tech/app/projects).
 
-**Step 3)** Deploy to production.
-Occasionally, clean up old branches in [Neon.db](https://console.neon.tech/app/projects) to maintain organization.
+**Step 3)** Change the environment variable on [Vercel](https://vercel.com/beyond-the-bytes/).
+
+**Step 4)** Access the preview deployment and validate the changes in the preview/validation environment with the PM.
+
+**Step 5)** Deploy to production.
+
+**Step 6)** Clean up the old branches in [Neon.db](https://console.neon.tech/app/projects).
 
 <br />
 
