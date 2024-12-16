@@ -32,6 +32,8 @@ How to run with the deploy? Look at [this link](https://www.prisma.io/docs/orm/p
 
 **Step 8)** Clean up the old branches in [Neon.db](https://console.neon.tech/app/projects).
 
+**Step 9)** Merge the code into `prod` branch.
+
 <br />
 
 ### Migrations and Database Backup
