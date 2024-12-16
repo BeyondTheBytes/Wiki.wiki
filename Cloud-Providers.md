@@ -20,11 +20,17 @@ Creating a successful product requires thorough testing. Follow these steps to e
 
 **Step 3)** Change the environment variable on [Vercel](https://vercel.com/beyond-the-bytes/).
 
-**Step 4)** Access the preview deployment and validate the changes in the preview/validation environment with the PM.
+**Step 4)** Run the migrations in validation database.
 
-**Step 5)** Deploy to production.
+**Step 5)** Access the preview deployment and validate the changes in the preview/validation environment with the PM.
 
-**Step 6)** Clean up the old branches in [Neon.db](https://console.neon.tech/app/projects).
+**Step 6)** Deploy to production.
+
+**Step 7)** Run the migrations in production database.
+
+How to run with the deploy? Look at [this link](https://www.prisma.io/docs/orm/prisma-client/deployment/serverless/deploy-to-vercel).
+
+**Step 8)** Clean up the old branches in [Neon.db](https://console.neon.tech/app/projects).
 
 <br />
 
