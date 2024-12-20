@@ -40,3 +40,8 @@ How to run with the deploy? Look at [this link](https://www.prisma.io/docs/orm/p
 When performing a migration or creating a temporary database backup, access the Neon account on the master branch and select `Create child branch`.
 
 This will generate a new database with identical data and table structures as the original database.
+
+<br />
+
+### Log Setup
+This is what you should do to create a LogGroup and Alarm in CloudWatch:
