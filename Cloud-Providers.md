@@ -45,4 +45,4 @@ This will generate a new database with identical data and table structures as th
 
 ### Log Setup
 This is what you should do to create a LogGroup and Alarm in CloudWatch:
-Look at [this link](https://drive.google.com/file/d/1XCHy5oeQsygsvh88hGlSlbN5bUOw_SjL/view?usp=sharing).
+Look at [this link](https://drive.google.com/file/d/1ZvXk2mYZ5TbMZFIOB0KH-UPNTriSSUdC/view?usp=share_link).
