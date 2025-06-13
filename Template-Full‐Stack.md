@@ -560,3 +560,135 @@ This project comes with pre-configured Continuous Integration (CI) and Continuou
   - Push to the `main` branch → automatic deploy to the production environment.
 
 You can monitor deploy status in the GitHub "Actions" tab and in the Vercel dashboard.
+
+
+
+## Authentication & Security
+
+### How login works
+
+**OAuth Flow:**
+
+1. User clicks "Login with Google" → redirects to `/api/auth/signin/google`
+2. System generates CSRF-protected state and redirects to Google OAuth
+3. User authorizes on Google → Google redirects back with code + state
+4. System validates CSRF state, exchanges code for user data
+5. Creates session with IP tracking and secure cookies
+6. User is logged in with refresh token rotation
+
+**Magic Link Flow:**
+
+1. User enters email → system sends magic link via SMTP
+2. User clicks link → validates token and creates session
+3. Automatic login with same security features
+
+### Permission System
+
+**User Roles & Permissions:**
+
+- **MEMBER:** READ, CREATE
+- **MANAGER:** READ, CREATE, UPDATE, SOFT_DELETE
+- **ADMIN:** READ, CREATE, UPDATE, SOFT_DELETE, HARD_DELETE, SOFT_DELETE_ALL
+
+**Route Access Control:**
+
+Every page requires explicit permission configuration in `src/config/route-control.ts`. If a route is not defined, it
+will be **inaccessible** to all users.
+
+**Adding a new page with permissions:**
+
+1. Create your page/component
+2. Define route permissions in `src/config/route-control.ts`:
+
+```typescript
+export const routesPermissions = [
+   {
+      path: "/",
+      rolesAllowed: [UserRole.MEMBER, UserRole.MANAGER, UserRole.ADMIN]
+   },
+   {
+      path: "/admin-dashboard",
+      rolesAllowed: [UserRole.ADMIN]
+   },
+   {
+      path: "/manager-reports",
+      rolesAllowed: [UserRole.MANAGER, UserRole.ADMIN]
+   },
+   // Your new page
+   {
+      path: "/new-feature",
+      rolesAllowed: [UserRole.MEMBER, UserRole.MANAGER, UserRole.ADMIN]
+   }
+];
+```
+
+⚠️ **Important:** Routes not defined in `routesPermissions` will be blocked by the middleware and redirect to
+`/unauthorized`.
+
+**Permission checking in components:**
+
+```typescript
+import { checkPermission, Permissions } from "@/common/permissions";
+import { UserRole } from "@prisma/client";
+
+// Check if user can delete items
+const canDelete = checkPermission(user.role, [Permissions.SOFT_DELETE]);
+
+// Conditional rendering based on permissions
+{canDelete && <DeleteButton />}
+```
+
+### Adding a new OAuth provider
+
+**Example: Discord OAuth**
+
+1. Create `src/lib/auth/providers/discord.ts`:
+
+```typescript
+import { generateCSRFState } from "../csrf-protection";
+import type { AuthProvider } from "../types";
+
+export const discordProvider: AuthProvider = {
+   name: "discord",
+   type: "oauth",
+   async getAuthUrl(redirectUrl?: string) {
+      // Implementation here
+   },
+   async handleCallback(code: string) {
+      // Implementation here
+   }
+};
+```
+
+2. Register in `src/lib/auth/manager.ts`:
+
+```typescript
+import { discordProvider } from "./providers/discord";
+
+registerProvider(discordProvider);
+```
+
+3. Add to `.env`:
+
+```bash
+DISCORD_CLIENT_ID="your-id"
+DISCORD_CLIENT_SECRET="your-secret"
+```
+
+4. Use in frontend:
+
+```tsx
+<button onClick={() => (window.location.href = "/api/auth/signin/discord")}>Login with Discord</button>
+```
+
+### Security features
+
+- **CSRF Protection:** HMAC-SHA256 signed tokens with timing-safe validation
+- **Rate Limiting:** Per-endpoint, per-IP limits to prevent brute-force attacks
+- **Security Headers:** Comprehensive CSP, HSTS, X-Frame-Options, and more
+- **Session Security:** Short-lived access tokens with automatic refresh token rotation
+- **IP Tracking:** Session anomaly detection and security monitoring
+- **Route Protection:** Middleware-level access control with role-based permissions
+
+---
+
