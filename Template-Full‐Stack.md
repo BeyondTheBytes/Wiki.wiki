@@ -532,3 +532,31 @@ import { env } from "./config/env";
 
 console.log(env.DATABASE_URL);
 ```
+
+## CI/CD & Deployment
+
+This project comes with pre-configured Continuous Integration (CI) and Continuous Deployment (CD) using GitHub Actions.
+
+- **Automatic Deploy:**
+  - Every commit/push to the main branches (`develop` and `main`) triggers the corresponding deploy workflow.
+  - Deployments are handled automatically on Vercel, as defined in the project's `.github/workflows` files.
+  - **All environment variables must be configured as GitHub repository secrets.** You do NOT need to set environment variables in Vercel, since the build and deploy are performed entirely within GitHub Actions.
+
+### How to configure CI/CD in your repository
+
+1. **Fork or clone this repository as usual.**
+2. **On GitHub:**
+   - Go to `Settings` → `Secrets and variables` → `Actions`.
+   - Add all environment variables from your `.env` file as repository secrets.
+   - See the official guide: [Creating encrypted secrets for a repository](https://docs.github.com/en/actions/security-guides/encrypted-secrets#creating-encrypted-secrets-for-a-repository)
+3. **Vercel Tokens:**
+   - Generate and add your Vercel access tokens as secrets in GitHub, following the structure in the project's workflow YAML files.
+
+### Deploy Flow
+
+- **Development:**
+  - Push to the `develop` branch → automatic deploy to the development/staging environment.
+- **Production:**
+  - Push to the `main` branch → automatic deploy to the production environment.
+
+You can monitor deploy status in the GitHub "Actions" tab and in the Vercel dashboard.
