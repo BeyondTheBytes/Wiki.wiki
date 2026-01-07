@@ -5,7 +5,6 @@
 -  [tRPC](https://trpc.io)
 -  [Prisma](https://prisma.io)
 -  [Tailwind CSS](https://tailwindcss.com)
--  [NextAuth.js](https://next-auth.js.org)
 
 ## Guide to get started
 
